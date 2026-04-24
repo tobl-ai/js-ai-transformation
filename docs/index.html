@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JS AI Transformation · 토비AI</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #111113;
+    --panel-2: #17171a;
+    --border: #232327;
+    --text: #ededed;
+    --muted: #8a8a92;
+    --accent: #d4af37;
+    --accent-soft: #d4af3720;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --crit: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Pretendard', system-ui, -apple-system, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body { padding: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.88em; background: var(--panel-2); padding: 2px 6px; border-radius: 4px; color: var(--accent); }
+
+  /* Header */
+  .hero {
+    padding: 80px 32px 48px;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse at top, rgba(212,175,55,0.08), transparent 60%);
+  }
+  .hero-inner { max-width: 1080px; margin: 0 auto; }
+  .tag { display: inline-block; font-size: 12px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { font-size: 48px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 24px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p.lead { font-size: 18px; color: var(--muted); max-width: 720px; }
+  .meta { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 32px; font-size: 13px; color: var(--muted); }
+  .meta b { color: var(--text); font-weight: 600; margin-right: 6px; }
+
+  /* Layout */
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 32px 120px; }
+  section { margin-bottom: 72px; }
+  section h2 { font-size: 14px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+  section h3 { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 24px; }
+  section p.section-lead { color: var(--muted); margin-bottom: 32px; max-width: 720px; }
+
+  /* Mission card */
+  .mission {
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    background: var(--panel);
+    border-radius: 4px;
+    font-size: 20px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .mission b { color: var(--accent); font-weight: 700; }
+
+  /* Principles */
+  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .principle {
+    padding: 20px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 4px;
+  }
+  .principle .num { font-size: 11px; color: var(--accent); letter-spacing: 0.2em; font-weight: 700; }
+  .principle h4 { font-size: 17px; font-weight: 700; margin: 6px 0 8px; }
+  .principle p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  /* Architecture */
+  .arch {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .layer {
+    padding: 20px 24px;
+    background: var(--panel);
+    display: grid;
+    grid-template-columns: 120px 160px 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .layer:nth-child(even) { background: var(--panel-2); }
+  .layer .l-num { font-size: 11px; color: var(--accent); letter-spacing: 0.2em; font-weight: 700; }
+  .layer .l-name { font-size: 18px; font-weight: 700; }
+  .layer .l-desc { color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) {
+    .layer { grid-template-columns: 1fr; gap: 6px; }
+  }
+
+  /* Roadmap */
+  .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .roadmap { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 540px) { .roadmap { grid-template-columns: 1fr; } }
+  .phase {
+    padding: 20px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 4px;
+    position: relative;
+  }
+  .phase::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.3;
+  }
+  .phase.active::before { opacity: 1; }
+  .phase .p-label { font-size: 11px; color: var(--accent); letter-spacing: 0.2em; font-weight: 700; }
+  .phase .p-dur { font-size: 11px; color: var(--muted); margin: 4px 0 10px; }
+  .phase h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .phase ul { list-style: none; font-size: 13px; color: var(--muted); }
+  .phase ul li { padding: 3px 0; }
+  .phase ul li::before { content: '— '; color: var(--accent); }
+
+  /* Action table */
+  .action-tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .action-tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    background: none;
+    border: none;
+    font-family: inherit;
+    margin-bottom: -1px;
+  }
+  .action-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .action-panel { display: none; }
+  .action-panel.active { display: block; }
+  .action-list { display: flex; flex-direction: column; gap: 8px; }
+  .action {
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+  .action .a-id { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); font-weight: 700; padding-top: 2px; }
+  .action h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .action .a-meta { font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .action .a-meta b { color: var(--text); font-weight: 500; }
+  .action .a-due { font-size: 11px; color: var(--muted); text-align: right; white-space: nowrap; padding-top: 4px; }
+  @media (max-width: 640px) {
+    .action { grid-template-columns: 1fr; }
+    .action .a-due { text-align: left; }
+  }
+
+  /* Risks */
+  .risks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .risk {
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 4px;
+    border-left: 3px solid var(--warn);
+  }
+  .risk.crit { border-left-color: var(--crit); }
+  .risk.low { border-left-color: var(--ok); }
+  .risk h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .risk p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .risk .severity { display: inline-block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; padding: 2px 8px; border-radius: 2px; background: var(--panel-2); color: var(--warn); }
+  .risk.crit .severity { color: var(--crit); }
+  .risk.low .severity { color: var(--ok); }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  footer .gh { margin: 0 8px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="tag">토비AI × Client JS · Project Dashboard</div>
+    <h1>JS <span>AI Transformation</span></h1>
+    <p class="lead">건설·부동산 도메인 지식을 내장한 AI 네이티브 법인으로. 내부 워크플로우 재설계가 외부 R&amp;D 자산이 된다.</p>
+    <div class="meta">
+      <span><b>Kickoff</b>2026-04-24</span>
+      <span><b>Phase</b>0 — 발화</span>
+      <span><b>Owner</b>토비AI + Client JS</span>
+      <span><b>Last update</b>2026-04-24</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <h2>Mission</h2>
+  <h3>왜 하는가</h3>
+  <div class="mission">
+    "AI를 도입하는 건설회사"가 아니라 <b>"건설 도메인 지식을 내장한 AI 회사"</b>로 간다.<br>내부 효율화 = 외부에 팔 수 있는 R&amp;D 자산.
+  </div>
+</section>
+
+<section>
+  <h2>Principles</h2>
+  <h3>고정 전제 5가지</h3>
+  <div class="principles">
+    <div class="principle">
+      <div class="num">01</div>
+      <h4>AI 래핑 금지</h4>
+      <p>기존 워크플로우에 AI를 "덧붙이면" 실패. 처음부터 다시 설계한다.</p>
+    </div>
+    <div class="principle">
+      <div class="num">02</div>
+      <h4>탑다운 재설계</h4>
+      <p>현업에 "AI로 어떻게 할까요"는 금물. 위에서 상상하고 내려준다.</p>
+    </div>
+    <div class="principle">
+      <div class="num">03</div>
+      <h4>코어 태스크 선발</h4>
+      <p>첫 프로젝트는 작지 않으면서, 풀리면 연쇄 해소되는 코어.</p>
+    </div>
+    <div class="principle">
+      <div class="num">04</div>
+      <h4>AI Operator가 병목</h4>
+      <p>"AI에게 일 시킬 사람"은 도구가 아니라 조직 구조로 푼다.</p>
+    </div>
+    <div class="principle">
+      <div class="num">05</div>
+      <h4>파트너십, not 컨설팅</h4>
+      <p>일회성 컨설팅이 아닌 장기 R&amp;D 공동 개발.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Architecture</h2>
+  <h3>4-Layer 구조</h3>
+  <div class="arch">
+    <div class="layer">
+      <div class="l-num">LAYER 4</div>
+      <div class="l-name">Workflow</div>
+      <div class="l-desc">부서별 코어 태스크 end-to-end 재설계. 영업 / 관리 / RM 각 플로우.</div>
+    </div>
+    <div class="layer">
+      <div class="l-num">LAYER 3</div>
+      <div class="l-name">Interface</div>
+      <div class="l-desc">메신저(텔레그램) + 웹 대시보드(노션→자체) + 모바일 현장 입력.</div>
+    </div>
+    <div class="layer">
+      <div class="l-num">LAYER 2</div>
+      <div class="l-name">Agent</div>
+      <div class="l-desc">영업봇 · 관리봇 · RM봇 + 오케스트레이터 에이전트.</div>
+    </div>
+    <div class="layer">
+      <div class="l-num">LAYER 1</div>
+      <div class="l-name">Memory</div>
+      <div class="l-desc">지식 저장소 + 벡터 DB + 부동산 개발 사이클 온톨로지 + Decision Log.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Roadmap</h2>
+  <h3>Phase 0 → 3</h3>
+  <div class="roadmap">
+    <div class="phase active">
+      <div class="p-label">PHASE 0</div>
+      <div class="p-dur">~ 2주</div>
+      <h4>발화</h4>
+      <ul>
+        <li>단톡방 + 에이전트</li>
+        <li>대표 섀도잉 1주</li>
+        <li>첫 코어 태스크 선정</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="p-label">PHASE 1</div>
+      <div class="p-dur">1-2개월</div>
+      <h4>1 태스크 끝까지</h4>
+      <ul>
+        <li>End-to-end 자동화</li>
+        <li>AI Operator 1호</li>
+        <li>플레이북 + ROI</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="p-label">PHASE 2</div>
+      <div class="p-dur">3-6개월</div>
+      <h4>3 부서 스케일</h4>
+      <ul>
+        <li>영업/관리/RM 에이전트</li>
+        <li>지식 100% 임포트</li>
+        <li>대시보드 v1</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="p-label">PHASE 3</div>
+      <div class="p-dur">6-12개월</div>
+      <h4>플랫폼화</h4>
+      <ul>
+        <li>외부 파일럿 1건</li>
+        <li>B2B SaaS 후보</li>
+        <li>리조트 OS</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Action Plan</h2>
+  <h3>Phase 0 실행 계획</h3>
+  <div class="action-tabs">
+    <button class="action-tab active" data-tab="w1">Week 1 · 기반 세팅</button>
+    <button class="action-tab" data-tab="w2">Week 2 · 데모 + 선정</button>
+    <button class="action-tab" data-tab="w3">Week 3 · P1 킥오프</button>
+  </div>
+
+  <div class="action-panel active" id="w1">
+    <div class="action-list">
+      <div class="action">
+        <div class="a-id">A1</div>
+        <div>
+          <h4>클라이언트 측 팔로우업 메시지 발송</h4>
+          <div class="a-meta"><span><b>Owner</b>WR</span><span><b>Draft</b>James</span><span><b>DoD</b>발송 + 답신 수신</span></div>
+        </div>
+        <div class="a-due">~ 04-26</div>
+      </div>
+      <div class="action">
+        <div class="a-id">A2</div>
+        <div>
+          <h4>JS 전용 단톡방 개설 + 에이전트 초대</h4>
+          <div class="a-meta"><span><b>Owner</b>WR + JIN</span><span><b>DoD</b>멤버 전원 접속</span></div>
+        </div>
+        <div class="a-due">~ 04-28</div>
+      </div>
+      <div class="action">
+        <div class="a-id">A3</div>
+        <div>
+          <h4>R&amp;D 파트너십 구조 초안</h4>
+          <div class="a-meta"><span><b>Owner</b>WR + JUNG</span><span><b>Output</b>역할 · IP · 비용 · 마일스톤</span></div>
+        </div>
+        <div class="a-due">~ 05-01</div>
+      </div>
+      <div class="action">
+        <div class="a-id">A4</div>
+        <div>
+          <h4>대표 섀도잉 프로토콜 확정</h4>
+          <div class="a-meta"><span><b>Owner</b>James → LEE → WR</span><span><b>Output</b>1주 섀도잉 플랜</span></div>
+        </div>
+        <div class="a-due">~ 04-29</div>
+      </div>
+      <div class="action">
+        <div class="a-id">A5</div>
+        <div>
+          <h4>지식 자산 1차 스캔 (구글 드라이브)</h4>
+          <div class="a-meta"><span><b>Owner</b>JIN + James</span><span><b>Output</b>카테고리 지도 + 샘플</span></div>
+        </div>
+        <div class="a-due">~ 05-01</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-panel" id="w2">
+    <div class="action-list">
+      <div class="action">
+        <div class="a-id">B1</div>
+        <div>
+          <h4>대표 섀도잉 개시 — 1주 로그</h4>
+          <div class="a-meta"><span><b>Owner</b>LEE + James</span><span><b>DoD</b>7일 로그 누락 無</span></div>
+        </div>
+        <div class="a-due">05-02 ~ 05-08</div>
+      </div>
+      <div class="action">
+        <div class="a-id">B2</div>
+        <div>
+          <h4>미분양 세그멘테이션 데모 파이프라인</h4>
+          <div class="a-meta"><span><b>Owner</b>WR + James → JIN</span><span><b>DoD</b>다른 현장에 복제 가능</span></div>
+        </div>
+        <div class="a-due">~ 05-06</div>
+      </div>
+      <div class="action">
+        <div class="a-id">B3</div>
+        <div>
+          <h4>코어 태스크 후보 3개 비교표</h4>
+          <div class="a-meta"><span><b>Owner</b>James → WR + LEE</span><span><b>Output</b>시간/난이도/ROI 비교</span></div>
+        </div>
+        <div class="a-due">~ 05-08</div>
+      </div>
+      <div class="action">
+        <div class="a-id">B4</div>
+        <div>
+          <h4>James 운영 자동화 셋업</h4>
+          <div class="a-meta"><span><b>Owner</b>James + WR</span><span><b>DoD</b>회의 1건 end-to-end 자동 처리</span></div>
+        </div>
+        <div class="a-due">~ 05-08</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-panel" id="w3">
+    <div class="action-list">
+      <div class="action">
+        <div class="a-id">C1</div>
+        <div>
+          <h4>첫 코어 태스크 최종 확정</h4>
+          <div class="a-meta"><span><b>Owner</b>WR + LEE + JUNG</span><span><b>DoD</b>Phase 1 킥오프 결정</span></div>
+        </div>
+        <div class="a-due">~ 05-12</div>
+      </div>
+      <div class="action">
+        <div class="a-id">C2</div>
+        <div>
+          <h4>AI Operator 1호 지정</h4>
+          <div class="a-meta"><span><b>Owner</b>LEE + WR</span><span><b>DoD</b>본인 수락 + 직급 재설계</span></div>
+        </div>
+        <div class="a-due">~ 05-15</div>
+      </div>
+      <div class="action">
+        <div class="a-id">C3</div>
+        <div>
+          <h4>Phase 1 킥오프 미팅</h4>
+          <div class="a-meta"><span><b>Owner</b>WR</span><span><b>Output</b>마일스톤 4개 + AI 워룸 일정</span></div>
+        </div>
+        <div class="a-due">~ 05-15</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Risks</h2>
+  <h3>알려진 리스크 & 대응</h3>
+  <div class="risks">
+    <div class="risk crit">
+      <span class="severity">치명</span>
+      <h4>대표 단일 의존 — 섀도잉/이양 필요</h4>
+      <p>현재 대표 한 명이 프롬프트를 돌리며 병목. AI Operator 이양이 최우선.</p>
+    </div>
+    <div class="risk crit">
+      <span class="severity">치명</span>
+      <h4>호현 단일 의존</h4>
+      <p>외부 파트너 쪽 단일 점. James(AI) + 실무진 문서화로 연속성 확보.</p>
+    </div>
+    <div class="risk">
+      <span class="severity">높음</span>
+      <h4>3개월차 워크플로우 회귀</h4>
+      <p>기존 방식으로 돌아가는 경향. KPI/대시보드와 주간 워룸으로 강제.</p>
+    </div>
+    <div class="risk">
+      <span class="severity">높음</span>
+      <h4>지식 사일로 유지</h4>
+      <p>드라이브만으로는 부족. Phase 0에 임포트 프로세스 표준화.</p>
+    </div>
+    <div class="risk low">
+      <span class="severity">낮음</span>
+      <h4>기존 직원 거부 (관리/RM)</h4>
+      <p>개발사업팀은 교체 완료. 타 부서는 AI Operator 직급 격상으로 우회.</p>
+    </div>
+    <div class="risk">
+      <span class="severity">중</span>
+      <h4>IP / 데이터 경계 모호</h4>
+      <p>Phase 1 시작 전 R&amp;D 파트너십 계약 구조 정비 필요.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>KPI</h2>
+  <h3>페이즈별 성공 지표</h3>
+  <div class="arch">
+    <div class="layer">
+      <div class="l-num">PHASE 0</div>
+      <div class="l-name">2주 내 선정</div>
+      <div class="l-desc">코어 태스크 공식 확정 + AI Operator 후보 식별</div>
+    </div>
+    <div class="layer">
+      <div class="l-num">PHASE 1</div>
+      <div class="l-name">시간 ↓70%</div>
+      <div class="l-desc">선정 태스크 시간 단축률 70% 이상 + 재생산 가능 플레이북</div>
+    </div>
+    <div class="layer">
+      <div class="l-num">PHASE 2</div>
+      <div class="l-name">30% 커버</div>
+      <div class="l-desc">세 부서 핵심 태스크의 30%+ 에이전트 처리 + 대시보드 전 직원 DAU</div>
+    </div>
+    <div class="layer">
+      <div class="l-num">PHASE 3</div>
+      <div class="l-name">외부 계약 1건</div>
+      <div class="l-desc">파일럿 1건 이상 + NPS 40+</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div>© 2026 토비AI × Client JS · R&amp;D Partnership</div>
+  <div style="margin-top: 8px;">
+    <a class="gh" href="https://github.com/tobl-ai/js-ai-transformation">GitHub</a> ·
+    <span class="gh">Managed by James (Digital Butler)</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.action-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.action-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.action-panel').forEach(p => p.classList.toggle('active', p.id === tab));
+    });
+  });
+</script>
+
+</body>
+</html>
